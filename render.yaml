@@ -1,0 +1,55 @@
+services:
+  - type: web
+    name: pdf-converter-api
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerCommand: node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: FRONTEND_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: MAX_FILE_SIZE_MB
+        value: "25"
+      - key: FILE_RETENTION_MINUTES
+        value: "60"
+
+  - type: worker
+    name: pdf-converter-worker
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerCommand: node src/workers/worker.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: REDIS_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: MAX_FILE_SIZE_MB
+        value: "25"
+      - key: FILE_RETENTION_MINUTES
+        value: "60"
