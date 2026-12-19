@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="40" y1="24" x2="472" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="doc" x1="150" y1="90" x2="360" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <!-- Document silhouette with folded corner -->
+  <path d="M156 96C140.536 96 128 108.536 128 124V388C128 403.464 140.536 416 156 416H356C371.464 416 384 403.464 384 388V188L292 96H156Z" fill="url(#doc)"/>
+  <!-- Folded corner -->
+  <path d="M292 96V164C292 177.255 302.745 188 316 188H384L292 96Z" fill="#a7f3d0"/>
+  <!-- Red/coral PDF ribbon accent inside doc -->
+  <rect x="164" y="218" width="184" height="72" rx="16" fill="#064e3b"/>
+  <text x="256" y="268" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-weight="900" font-size="46" letter-spacing="3" fill="#ffffff">PDF</text>
+  <!-- Conversion cycle / arrow bar -->
+  <rect x="172" y="322" width="116" height="18" rx="9" fill="#10b981" fill-opacity="0.35"/>
+  <path d="M312 316L344 331L312 346V337H276V325H312V316Z" fill="#059669"/>
+  <rect x="172" y="148" width="84" height="16" rx="8" fill="#10b981" fill-opacity="0.35"/>
+  <rect x="172" y="176" width="112" height="14" rx="7" fill="#10b981" fill-opacity="0.22"/>
+</svg>

@@ -1,7 +1,8 @@
 {
+  "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|favicon\\.ico|google1729b04a9eb54504\\.html).*)",
+      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|site\\.webmanifest|favicon\\.ico|google1729b04a9eb54504\\.html|.*\\.(?:png|svg|ico|xml|txt|html|webmanifest)$|(?:merge-pdf|split-pdf|compress-pdf|edit-pdf|sign-pdf|jpg-to-pdf|pdf-to-jpg|word-to-pdf|pdf-to-word|ppt-to-pdf|pdf-to-ppt|zip-to-pdf|ocr-pdf|watermark-pdf|page-numbers|protect-pdf|unlock-pdf|privacy-policy)/?$).*)",
       "destination": "/index.html"
     }
   ],

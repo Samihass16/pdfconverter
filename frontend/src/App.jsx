@@ -126,6 +126,8 @@ function updateDocumentSeo(pathname, activeTool) {
   setMeta('meta[property="og:title"]', 'property', title);
   setMeta('meta[property="og:description"]', 'property', description);
   setMeta('meta[property="og:url"]', 'property', canonicalUrl);
+  setMeta('meta[name="twitter:title"]', 'name', title);
+  setMeta('meta[name="twitter:description"]', 'name', description);
 
   let canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) {
@@ -135,7 +137,7 @@ function updateDocumentSeo(pathname, activeTool) {
   }
   canonical.setAttribute('href', canonicalUrl);
 
-  // Structured data JSON-LD
+  // Structured data JSON-LD (@graph with SoftwareApplication, FAQPage & BreadcrumbList)
   let ld = document.getElementById('docforge-jsonld');
   if (!ld) {
     ld = document.createElement('script');
@@ -143,16 +145,44 @@ function updateDocumentSeo(pathname, activeTool) {
     ld.type = 'application/ld+json';
     document.head.appendChild(ld);
   }
-  ld.textContent = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: activeTool ? `${activeTool.title} — PDF Converter` : 'PDF Converter',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Web',
-    url: canonicalUrl,
-    description,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  });
+  const graph = [
+    {
+      '@type': 'SoftwareApplication',
+      name: activeTool ? `${activeTool.title} — PDF Converter` : 'PDF Converter',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web',
+      url: canonicalUrl,
+      description,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+  ];
+  const faqs = activeTool?.faqs || (cleanPath !== '/privacy-policy' ? HOME_FAQS : null);
+  if (faqs && faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    });
+  }
+  if (activeTool) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+        { '@type': 'ListItem', position: 2, name: activeTool.title, item: canonicalUrl },
+      ],
+    });
+  } else if (cleanPath === '/') {
+    graph.push({
+      '@type': 'WebSite',
+      name: 'PDF Converter',
+      url: `${origin}/`,
+    });
+  }
+  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 }
 
 export function App() {
@@ -259,9 +289,13 @@ export function App() {
             }}
             className="flex items-center gap-2.5 text-left group"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-zinc-950 font-black shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-              P
-            </div>
+            <img
+              src="/favicon.svg"
+              alt="PDF Converter logo"
+              width="36"
+              height="36"
+              className="h-9 w-9 rounded-xl shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform"
+            />
             <div>
               <div className="text-base font-extrabold tracking-tight flex items-center gap-1">
                 PDF <span className="text-emerald-600 dark:text-emerald-400">Converter</span>
