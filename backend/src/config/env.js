@@ -32,8 +32,6 @@ export const env = {
   workerConcurrency: parseIntEnv(process.env.WORKER_CONCURRENCY, 2),
   jobTimeoutMs: parseIntEnv(process.env.JOB_TIMEOUT_MS, 120000),
   tempDir: path.join(os.tmpdir(), 'docforge-studio'),
-  supabaseUrl: (process.env.SUPABASE_URL || '').trim(),
-  supabaseAnonKey: (process.env.SUPABASE_ANON_KEY || '').trim(),
 };
 
 export function isR2Configured() {

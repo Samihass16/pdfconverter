@@ -20,6 +20,9 @@ function getR2Client() {
         accessKeyId: env.r2.accessKeyId,
         secretAccessKey: env.r2.secretAccessKey,
       },
+      // Avoid forcing empty CRC32 checksum headers into browser presigned PUT URLs
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
     });
   }
   return s3Client;

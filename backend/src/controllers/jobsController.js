@@ -214,6 +214,7 @@ async function authorizeJobRequest(req, res) {
     res.status(404).json({ error: 'Job not found or has expired.' });
     return null;
   }
+
   const token = extractToken(req, 'x-job-token');
   if (!token) {
     res.status(401).json({ error: 'Missing job access token.' });

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { PenTool, Type, Upload, Download, Trash2, Loader2, ChevronLeft, ChevronRight, Eraser } from 'lucide-react';
+import { PenTool, Type, Upload, Download, Trash2, Loader2, ChevronLeft, ChevronRight, Eraser, BookmarkPlus } from 'lucide-react';
 import { Dropzone } from './Dropzone';
 import { loadPdfDocument, renderPdfPage, exportEditedPdf, downloadBlob } from '../utils/pdfEngine';
+
+const LOCAL_SIG_KEY = 'pdf_converter_saved_signatures';
 
 export function SignPdfWorkspace({ onBack, initialFiles = [] }) {
   const [file, setFile] = useState(null);
@@ -17,6 +19,13 @@ export function SignPdfWorkspace({ onBack, initialFiles = [] }) {
   const [placements, setPlacements] = useState({}); // pageNumber -> [{ id, x, y, w, h, dataUrl }]
   const [selectedId, setSelectedId] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const [savedSigs, setSavedSigs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(LOCAL_SIG_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  });
 
   const drawCanvasRef = useRef(null);
   const drawingRef = useRef(false);
@@ -288,6 +297,43 @@ export function SignPdfWorkspace({ onBack, initialFiles = [] }) {
             >
               Place Signature on Page {pageNumber}
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                const next = [
+                  { id: `loc-${Date.now()}`, label: typedName || 'Saved Signature', data_url: signatureDataUrl },
+                  ...savedSigs,
+                ].slice(0, 6);
+                setSavedSigs(next);
+                try {
+                  localStorage.setItem(LOCAL_SIG_KEY, JSON.stringify(next));
+                } catch {
+                  // ignore quota errors
+                }
+              }}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-950 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+            >
+              <BookmarkPlus className="h-3.5 w-3.5 text-emerald-400" /> Save Locally for Reuse
+            </button>
+          </div>
+        )}
+
+        {savedSigs.length > 0 && (
+          <div className="space-y-2 pt-2 border-t border-zinc-800">
+            <div className="text-[11px] font-semibold text-zinc-400">Saved Signatures (Browser)</div>
+            <div className="grid grid-cols-2 gap-2">
+              {savedSigs.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSignatureDataUrl(s.data_url)}
+                  className="rounded-lg border border-zinc-700 bg-checkerboard p-1.5 hover:border-emerald-500 cursor-pointer"
+                  title={`Use ${s.label}`}
+                >
+                  <img src={s.data_url} alt={s.label} className="h-8 mx-auto object-contain" />
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

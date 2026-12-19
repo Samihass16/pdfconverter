@@ -76,7 +76,6 @@ export async function runBackendJob({ file, tool, options = {}, onStage }) {
   const jobId = created.id;
   const token = created.downloadToken;
 
-  // Poll job status until completed or failed
   let finalJob = created;
   const deadline = Date.now() + 180_000;
 

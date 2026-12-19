@@ -221,34 +221,35 @@ export function ToolRunner({ tool, initialFiles = [], onClearInitialFiles, onSel
       setStageText('Loading browser PDF engine...');
       const pdfEngine = await import('../utils/pdfEngine');
       const { downloadBlob } = pdfEngine;
+      let outResult = null;
 
       if (tool.id === 'pdf-to-word') {
         setStageText('Extracting layout and building Word document...');
         const { blob, pageCount } = await pdfEngine.convertPdfToDocx(f, { mode: docxMode }, setProgress);
-        setResult({
+        outResult = {
           blob,
           filename: `${baseName(f)}.docx`,
           summary: `Converted ${pageCount} page(s) to Word (.docx) — ${formatBytes(blob.size)}.`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'pdf-to-ppt') {
         setStageText('Building PowerPoint slides...');
         const { blob, slideCount } = await pdfEngine.convertPdfToPptx(f, { mode: pptMode }, setProgress);
-        setResult({
+        outResult = {
           blob,
           filename: `${baseName(f)}.pptx`,
           summary: `Created PowerPoint presentation with ${slideCount} slide(s) — ${formatBytes(blob.size)}.`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'merge') {
         setStageText('Merging PDF documents...');
         const { blob, totalPages } = await pdfEngine.mergePdfFiles(files, setProgress);
-        setResult({
+        outResult = {
           blob,
           filename: `merged-${files.length}-files.pdf`,
           summary: `Merged ${files.length} PDFs (${totalPages} total pages) — ${formatBytes(blob.size)}.`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'split') {
         setStageText('Splitting PDF pages...');
         const { blob, isZip, count } = await pdfEngine.splitOrExtractPdf(
@@ -256,26 +257,26 @@ export function ToolRunner({ tool, initialFiles = [], onClearInitialFiles, onSel
           { mode: splitMode, rangesText, selectedPages },
           setProgress
         );
-        setResult({
+        outResult = {
           blob,
           filename: isZip ? `${baseName(f)}-pages.zip` : `${baseName(f)}-extracted.pdf`,
           summary: isZip
             ? `Split into ${count} separate PDF files (ZIP) — ${formatBytes(blob.size)}.`
             : `Extracted ${count} page(s) into a new PDF — ${formatBytes(blob.size)}.`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'compress') {
         setStageText('Compressing PDF in browser...');
         const { blob } = await pdfEngine.compressPdfFile(f, compressPreset, setProgress);
         const savedPct = Math.round(((f.size - blob.size) / Math.max(1, f.size)) * 100);
-        setResult({
+        outResult = {
           blob,
           filename: `${baseName(f)}-compressed.pdf`,
           summary: `Original: ${formatBytes(f.size)} → Compressed: ${formatBytes(blob.size)} (${
             savedPct >= 0 ? `${savedPct}% smaller` : 'already optimized'
           }).`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'img-to-pdf') {
         setStageText('Embedding images into PDF...');
         const { blob, pageCount } = await pdfEngine.imagesToPdf(
@@ -283,12 +284,12 @@ export function ToolRunner({ tool, initialFiles = [], onClearInitialFiles, onSel
           { pageSize: imgPageSize, orientation: imgOrientation, margin: Number(imgMargin) || 0 },
           setProgress
         );
-        setResult({
+        outResult = {
           blob,
           filename: `images-bundle.pdf`,
           summary: `Created ${pageCount}-page PDF from images — ${formatBytes(blob.size)}.`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'pdf-to-img') {
         setStageText('Rendering PDF pages to images...');
         const { images, zipBlob } = await pdfEngine.pdfToImagesZip(
@@ -296,13 +297,13 @@ export function ToolRunner({ tool, initialFiles = [], onClearInitialFiles, onSel
           { format: outImgFormat, scale: Number(outImgScale), rangesText },
           setProgress
         );
-        setResult({
+        outResult = {
           blob: zipBlob,
           filename: `${baseName(f)}-images.zip`,
           images,
           summary: `Rendered ${images.length} page(s) as ${outImgFormat.toUpperCase()}.`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'watermark') {
         if (!wmText.trim()) throw new Error('Enter watermark text.');
         setStageText('Stamping watermark...');
@@ -315,12 +316,12 @@ export function ToolRunner({ tool, initialFiles = [], onClearInitialFiles, onSel
           position: wmPosition,
           rangesText,
         });
-        setResult({
+        outResult = {
           blob,
           filename: `${baseName(f)}-watermarked.pdf`,
           summary: `Applied "${wmText}" watermark — ${formatBytes(blob.size)}.`,
           downloadBlob,
-        });
+        };
       } else if (tool.id === 'page-numbers') {
         setStageText('Inserting page numbers...');
         const blob = await pdfEngine.addPageNumbersToPdf(f, {
@@ -330,12 +331,16 @@ export function ToolRunner({ tool, initialFiles = [], onClearInitialFiles, onSel
           fontSize: Number(pnSize) || 11,
           color: pnColor,
         });
-        setResult({
+        outResult = {
           blob,
           filename: `${baseName(f)}-numbered.pdf`,
           summary: `Added page numbers (${pnPosition}) — ${formatBytes(blob.size)}.`,
           downloadBlob,
-        });
+        };
+      }
+
+      if (outResult) {
+        setResult(outResult);
       }
     } catch (err) {
       setError(err.message || 'Operation failed.');

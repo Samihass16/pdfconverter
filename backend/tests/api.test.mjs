@@ -40,11 +40,16 @@ async function uploadAndRunJob(buffer, filename, tool, options = {}) {
     body: JSON.stringify({ filename, contentType: 'application/octet-stream', size: buffer.length, tool }),
   });
   assert.equal(createRes.status, 201, `uploads/create failed for ${tool}`);
-  const { uploadId, uploadToken, uploadUrl } = await createRes.json();
+  const { uploadId, uploadToken, uploadUrl, presigned } = await createRes.json();
 
-  const putRes = await fetch(`${baseUrl}${uploadUrl}`, {
+  const targetUploadUrl = presigned ? uploadUrl : `${baseUrl}${uploadUrl}`;
+  const uploadHeaders = presigned
+    ? { 'Content-Type': 'application/octet-stream' }
+    : { 'Content-Type': 'application/octet-stream', 'x-upload-token': uploadToken };
+
+  const putRes = await fetch(targetUploadUrl, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/octet-stream', 'x-upload-token': uploadToken },
+    headers: uploadHeaders,
     body: buffer,
   });
   assert.equal(putRes.status, 200, `upload PUT failed for ${tool}`);

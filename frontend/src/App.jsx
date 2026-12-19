@@ -206,7 +206,8 @@ export function App() {
     if (found) navigate(found.slug, initialFiles);
   };
 
-  const isPrivacyPage = pathname.replace(/\/+$/, '') === '/privacy-policy';
+  const cleanPathname = pathname.replace(/\/+$/, '') || '/';
+  const isPrivacyPage = cleanPathname === '/privacy-policy';
   const activeTool = isPrivacyPage ? null : getToolBySlug(pathname);
 
   useEffect(() => {
