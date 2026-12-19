@@ -192,6 +192,9 @@ export function App() {
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [apiHealth, setApiHealth] = useState(null);
+  const [isWideDesktop, setIsWideDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1640 : false
+  );
   const [stagedFiles, setStagedFiles] = useState([]);
   const [quickFiles, setQuickFiles] = useState([]);
 
@@ -216,9 +219,14 @@ export function App() {
 
   useEffect(() => {
     const onPop = () => setPathname(window.location.pathname || '/');
+    const onResize = () => setIsWideDesktop(window.innerWidth >= 1640);
     window.addEventListener('popstate', onPop);
+    window.addEventListener('resize', onResize);
     getApiHealth().then(setApiHealth);
-    return () => window.removeEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   const navigate = (targetPath, initialFiles = []) => {
@@ -366,29 +374,42 @@ export function App() {
         </div>
       </header>
 
-      {/* Main */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6">
-        <Suspense
-          fallback={
-            <div className="flex items-center justify-center py-24 gap-2 text-sm text-emerald-500">
-              <Loader2 className="h-5 w-5 animate-spin" /> Loading workspace...
-            </div>
-          }
-        >
-          {isPrivacyPage ? (
-            <PrivacyPolicyPage onBack={() => navigate('/')} />
-          ) : activeTool ? (
-            activeTool.id === 'editor' ? (
-              <PdfEditorWorkspace
-                initialFiles={stagedFiles}
-                onBack={() => navigate('/')}
-              />
-            ) : activeTool.id === 'sign' ? (
-              <SignPdfWorkspace
-                initialFiles={stagedFiles}
-                onBack={() => navigate('/')}
-              />
-            ) : (
+      {/* Main Layout with Optional Wide-Desktop Ad Rails */}
+      <div className="flex-1 mx-auto w-full max-w-[1680px] flex items-start justify-center gap-5 px-4 sm:px-6 py-6">
+        {isWideDesktop && (
+          <aside className="sticky top-20 shrink-0 w-[184px]">
+            <AdSlot placement="sidebar-tall" />
+          </aside>
+        )}
+
+        <main className="min-w-0 flex-1 max-w-7xl">
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-24 gap-2 text-sm text-emerald-500">
+                <Loader2 className="h-5 w-5 animate-spin" /> Loading workspace...
+              </div>
+            }
+          >
+            {isPrivacyPage ? (
+              <PrivacyPolicyPage onBack={() => navigate('/')} />
+            ) : activeTool ? (
+              activeTool.id === 'editor' ? (
+                <div className="space-y-6">
+                  <PdfEditorWorkspace
+                    initialFiles={stagedFiles}
+                    onBack={() => navigate('/')}
+                  />
+                  <AdSlot placement="below-result" />
+                </div>
+              ) : activeTool.id === 'sign' ? (
+                <div className="space-y-6">
+                  <SignPdfWorkspace
+                    initialFiles={stagedFiles}
+                    onBack={() => navigate('/')}
+                  />
+                  <AdSlot placement="below-result" />
+                </div>
+              ) : (
               <ToolRunner
                 tool={activeTool}
                 initialFiles={stagedFiles}
@@ -621,6 +642,13 @@ export function App() {
           )}
         </Suspense>
       </main>
+
+        {isWideDesktop && (
+          <aside className="sticky top-20 shrink-0 w-[184px]">
+            <AdSlot placement="sidebar-compact" />
+          </aside>
+        )}
+      </div>
 
       {/* SEO-Friendly Footer */}
       <footer className="border-t border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950/60 mt-10">
