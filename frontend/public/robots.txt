@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://pdf-converter-black.vercel.app/sitemap.xml
+Sitemap: https://pdfconverter.pro.et/sitemap.xml
